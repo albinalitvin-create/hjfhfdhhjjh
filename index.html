@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>WorkForce</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,700;0,900;1,900&family=Barlow:wght@400&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%;overflow:hidden;background:#080808;font-family:'Barlow',sans-serif;cursor:none}
+
+#cur{position:fixed;z-index:9999;width:10px;height:10px;background:#e8c547;border-radius:50%;pointer-events:none;transform:translate(-50%,-50%);mix-blend-mode:difference}
+#cur2{position:fixed;z-index:9998;width:30px;height:30px;border:1.5px solid rgba(232,197,71,.45);border-radius:50%;pointer-events:none;transform:translate(-50%,-50%);transition:left .1s,top .1s}
+
+.page{min-height:100vh;display:flex;align-items:center;justify-content:center;
+  background:radial-gradient(ellipse 80% 60% at 50% 50%,#1a1205 0%,#080808 65%)}
+
+/* ── PHONE MOCKUP ── */
+.pw{transform:scale(0.74);transform-origin:center;margin:-72px -50px;flex-shrink:0}
+.phone{
+  position:relative;width:340px;height:604px;
+  background:#0f0e0c;border-radius:46px;
+  border:2px solid rgba(255,255,255,.12);
+  box-shadow:0 0 0 5px #0a0a0a,0 0 0 7px rgba(255,255,255,.05),
+    0 40px 100px rgba(0,0,0,.9),0 0 50px rgba(232,197,71,.04);
+  overflow:hidden;
+}
+.phone::before{content:'';position:absolute;left:-4px;top:96px;width:3px;height:28px;background:#1a1a1a;border-radius:2px 0 0 2px;box-shadow:0 40px 0 #1a1a1a,0 72px 0 #1a1a1a}
+.phone::after{content:'';position:absolute;right:-4px;top:120px;width:3px;height:55px;background:#1a1a1a;border-radius:0 2px 2px 0}
+.notch{position:absolute;top:0;left:50%;transform:translateX(-50%);width:110px;height:28px;background:#000;border-radius:0 0 18px 18px;z-index:100;display:flex;align-items:center;justify-content:center;gap:7px}
+.ncam{width:8px;height:8px;border-radius:50%;background:#111;border:1px solid #1a1a1a}
+.npill{width:38px;height:4px;border-radius:2px;background:#111}
+
+/* ── TWO VIEWS ── */
+.view{position:absolute;inset:0;transition:transform .45s cubic-bezier(.77,0,.175,1)}
+
+/* JOBS VIEW */
+.vj{background:#0f0e0c;overflow-y:auto;overflow-x:hidden;scrollbar-width:none;transform:translateX(0)}
+.vj::-webkit-scrollbar{display:none}
+.vj.out{transform:translateX(-100%)}
+
+/* CALL VIEW */
+.vc{background:#0f0e0c;transform:translateX(100%);display:flex;align-items:center;justify-content:center;overflow:hidden}
+.vc.in{transform:translateX(0)}
+
+/* ── STATUS BAR ── */
+.sbar{position:sticky;top:0;z-index:80;padding:34px 18px 8px;display:flex;justify-content:space-between;align-items:center;background:linear-gradient(180deg,#0f0e0c 65%,transparent)}
+.sbar-t{font-size:12px;font-weight:500;color:rgba(245,240,232,.7)}
+.sbar-r{font-size:10px;color:rgba(245,240,232,.35);display:flex;gap:4px}
+
+/* ── APP HEADER ── */
+.ah{padding:2px 18px 12px}
+.ah-tag{font-family:'Barlow Condensed',sans-serif;font-size:9px;font-weight:700;letter-spacing:3px;text-transform:uppercase;color:#e8c547;display:flex;align-items:center;gap:6px;margin-bottom:5px}
+.td{width:4px;height:4px;border-radius:50%;background:#e8c547;animation:tdot 2s ease-in-out infinite}
+@keyframes tdot{0%,100%{opacity:1}50%{opacity:.15}}
+.ah-h{font-family:'Barlow Condensed',sans-serif;font-size:34px;font-weight:900;letter-spacing:-1.5px;line-height:.9;text-transform:uppercase;color:#f5f0e8}
+.ah-h em{font-style:italic;color:#e8c547}
+
+/* ── JOB CARDS ── */
+.jlist{display:flex;flex-direction:column;gap:8px;padding:0 10px 28px}
+
+.jc{
+  position:relative;border-radius:18px;overflow:hidden;height:152px;
+  cursor:none;-webkit-tap-highlight-color:transparent;flex-shrink:0;
+  opacity:0;transform:translateY(14px);
+  transition:opacity .4s,transform .5s cubic-bezier(.34,1.2,.64,1);
+}
+.jc.on{opacity:1;transform:translateY(0)}
+
+/* photo bg */
+.jc-ph{position:absolute;inset:0;background-size:cover;background-position:center;filter:brightness(.55) saturate(.7);transition:transform .6s,filter .4s}
+.jc:hover .jc-ph{transform:scale(1.06);filter:brightness(.42) saturate(.55)}
+
+/* overlays */
+.jc-sh{position:absolute;inset:0;background:linear-gradient(120deg,rgba(0,0,0,.6) 0%,transparent 55%,rgba(0,0,0,.5) 100%)}
+.jc-tint{position:absolute;inset:0;opacity:0;transition:opacity .35s}
+.jc:hover .jc-tint{opacity:1}
+
+/* inner layout */
+.jc-in{position:absolute;inset:0;padding:12px 13px;display:flex;flex-direction:column;justify-content:space-between}
+.jc-top{display:flex;justify-content:space-between;align-items:flex-start}
+.jc-num{font-family:'Barlow Condensed',sans-serif;font-size:9px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:rgba(255,255,255,.35)}
+
+/* STICKER icon — always visible */
+.jc-ico{
+  width:52px;height:52px;border-radius:14px;
+  background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.25);
+  display:flex;align-items:center;justify-content:center;font-size:26px;
+  backdrop-filter:blur(8px);box-shadow:0 4px 16px rgba(0,0,0,.35);
+  transition:transform .3s cubic-bezier(.34,1.56,.64,1);
+}
+.jc:hover .jc-ico{transform:scale(1.12) rotate(-5deg)}
+
+.jc-bot{display:flex;justify-content:space-between;align-items:flex-end}
+.jc-title{font-family:'Barlow Condensed',sans-serif;font-size:24px;font-weight:900;line-height:.9;letter-spacing:-.3px;text-transform:uppercase;color:#fff;transition:letter-spacing .3s}
+.jc:hover .jc-title{letter-spacing:.8px}
+
+/* YELLOW CHECK */
+.jc-btn{
+  width:40px;height:40px;border-radius:50%;
+  background:#e8c547;border:none;cursor:none;
+  display:flex;align-items:center;justify-content:center;
+  font-size:18px;color:#000;font-weight:900;
+  box-shadow:0 4px 14px rgba(232,197,71,.5);
+  transition:transform .25s cubic-bezier(.34,1.56,.64,1);flex-shrink:0;
+}
+.jc:hover .jc-btn{transform:scale(1.15)}
+.jc-btn:active{transform:scale(.88)!important}
+
+/* ── CALL SCREEN ── */
+.call-bg{
+  position:absolute;inset:0;
+  background:
+    radial-gradient(ellipse 90% 70% at 50% 35%,rgba(232,197,71,.1) 0%,transparent 60%),
+    radial-gradient(ellipse 60% 50% at 20% 80%,rgba(255,107,53,.06) 0%,transparent 55%),
+    #0f0e0c;
+}
+
+/* blurred job photo in background */
+.call-photo{
+  position:absolute;inset:0;
+  background-size:cover;background-position:center;
+  filter:blur(20px) brightness(.25) saturate(.5);
+  transform:scale(1.1);
+}
+
+.call-card{
+  position:relative;z-index:2;width:230px;
+  background:rgba(18,14,6,.92);
+  border:1px solid rgba(232,197,71,.2);
+  border-radius:28px;padding:28px 20px 20px;
+  text-align:center;
+  box-shadow:0 30px 80px rgba(0,0,0,.8),0 0 0 1px rgba(232,197,71,.06);
+  animation:cardIn .5s cubic-bezier(.34,1.2,.64,1) both;
+}
+@keyframes cardIn{from{transform:scale(.88) translateY(20px);opacity:0}to{transform:scale(1) translateY(0);opacity:1}}
+
+.call-ava{position:relative;width:68px;height:68px;margin:0 auto 16px}
+.cr1{position:absolute;inset:0;border-radius:50%;border:2px solid rgba(232,197,71,.45);animation:cr 1.6s ease-out infinite}
+.cr2{position:absolute;inset:-10px;border-radius:50%;border:1.5px solid rgba(232,197,71,.2);animation:cr 1.6s ease-out infinite .55s}
+@keyframes cr{0%{transform:scale(1);opacity:1}100%{transform:scale(1.55);opacity:0}}
+.call-face{width:68px;height:68px;border-radius:50%;background:linear-gradient(135deg,#e8c547,#c8a030);display:flex;align-items:center;justify-content:center;font-size:26px;position:relative;z-index:1}
+
+.call-status{font-family:'Barlow Condensed',sans-serif;font-size:9px;font-weight:700;letter-spacing:3px;text-transform:uppercase;color:rgba(232,197,71,.65);margin-bottom:4px;animation:blink 1.4s ease-in-out infinite}
+@keyframes blink{0%,100%{opacity:.65}50%{opacity:1}}
+.call-role{font-family:'Barlow Condensed',sans-serif;font-size:21px;font-weight:900;letter-spacing:-.5px;text-transform:uppercase;color:#f5f0e8;margin-bottom:3px}
+.call-sub{font-size:10px;color:rgba(245,240,232,.32);letter-spacing:.3px;margin-bottom:20px}
+
+.call-btns{display:flex;gap:12px;justify-content:center;margin-bottom:14px}
+.cb-no{width:50px;height:50px;border-radius:50%;background:rgba(220,38,38,.85);border:none;cursor:none;font-size:18px;box-shadow:0 4px 16px rgba(220,38,38,.35);transition:transform .15s}
+.cb-no:active{transform:scale(.88)}
+.cb-yes{width:50px;height:50px;border-radius:50%;background:#e8c547;border:none;cursor:none;font-size:18px;box-shadow:0 4px 16px rgba(232,197,71,.45);animation:yp 2s ease-in-out infinite;transition:transform .15s}
+@keyframes yp{0%,100%{box-shadow:0 4px 16px rgba(232,197,71,.45)}50%{box-shadow:0 4px 28px rgba(232,197,71,.75)}}
+.cb-yes:active{transform:scale(.88)}
+.call-back{font-size:10px;color:rgba(245,240,232,.2);letter-spacing:.5px;cursor:none;background:none;border:none;display:block;margin:0 auto}
+</style>
+</head>
+<body>
+<div id="cur"></div>
+<div id="cur2"></div>
+
+<div class="page">
+  <div class="pw">
+    <div class="phone">
+      <div class="notch"><div class="ncam"></div><div class="npill"></div></div>
+
+      <!-- VIEW: JOBS -->
+      <div class="view vj" id="vJ">
+        <div class="sbar">
+          <span class="sbar-t" id="st">9:41</span>
+          <div class="sbar-r"><span>●●●</span><span>🔋</span></div>
+        </div>
+        <div class="ah">
+          <div class="ah-tag"><div class="td"></div>Hiring Now</div>
+          <div class="ah-h">Find<br>Your <em>Role.</em></div>
+        </div>
+        <div class="jlist" id="jlist"></div>
+      </div>
+
+      <!-- VIEW: CALL -->
+      <div class="view vc" id="vC">
+        <div class="call-photo" id="cPhoto"></div>
+        <div class="call-bg"></div>
+        <div class="call-card">
+          <div class="call-ava">
+            <div class="cr1"></div><div class="cr2"></div>
+            <div class="call-face">👤</div>
+          </div>
+          <div class="call-status">Recruiter Calling</div>
+          <div class="call-role" id="cRole">Security Guard</div>
+          <div class="call-sub">Recruiter already calling you</div>
+          <div class="call-btns">
+            <button class="cb-no" onclick="goBack()">✕</button>
+            <button class="cb-yes" onclick="goBack()">📞</button>
+          </div>
+          <button class="call-back" onclick="goBack()">← back</button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script>
+var cur=document.getElementById('cur'),cur2=document.getElementById('cur2');
+document.addEventListener('mousemove',function(e){
+  cur.style.left=e.clientX+'px';cur.style.top=e.clientY+'px';
+  setTimeout(function(){cur2.style.left=e.clientX+'px';cur2.style.top=e.clientY+'px';},90);
+});
+
+function tick(){var n=new Date();document.getElementById('st').textContent=n.getHours()+':'+(n.getMinutes()<10?'0':'')+n.getMinutes();}
+tick();setInterval(tick,30000);
+
+var JOBS=[
+  {name:'Security Guard',ico:'🛡️',img:'https://images.unsplash.com/photo-1584824486509-112e4181ff6b?w=500&q=70',tint:'rgba(59,130,246,.22)'},
+  {name:'Waiter & Server',ico:'🍽️',img:'https://images.unsplash.com/photo-1414235077428-338989a2e8c0?w=500&q=70',tint:'rgba(245,158,11,.2)'},
+  {name:'Warehouse',ico:'📦',img:'https://images.unsplash.com/photo-1586528116311-ad8dd3c8310d?w=500&q=70',tint:'rgba(234,88,12,.22)'},
+  {name:'Driver',ico:'🚗',img:'https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=500&q=70',tint:'rgba(16,185,129,.2)'},
+  {name:'Farm Worker',ico:'🌾',img:'https://images.unsplash.com/photo-1500937386664-56d1dfef3854?w=500&q=70',tint:'rgba(132,204,22,.18)'},
+  {name:'Cleaner',ico:'🧹',img:'https://images.unsplash.com/photo-1581578731548-c64695cc6952?w=500&q=70',tint:'rgba(139,92,246,.22)'}
+];
+
+function showCall(job){
+  document.getElementById('cRole').textContent=job.name;
+  document.getElementById('cPhoto').style.backgroundImage="url('"+job.img+"')";
+  document.getElementById('vJ').classList.add('out');
+  document.getElementById('vC').classList.add('in');
+  // restart card animation
+  var card=document.querySelector('.call-card');
+  card.style.animation='none';void card.offsetWidth;card.style.animation='';
+}
+function goBack(){
+  document.getElementById('vJ').classList.remove('out');
+  document.getElementById('vC').classList.remove('in');
+}
+
+var list=document.getElementById('jlist');
+JOBS.forEach(function(job,i){
+  var c=document.createElement('div');
+  c.className='jc';
+  c.innerHTML=
+    '<div class="jc-ph" style="background-image:url(\''+job.img+'\')"></div>'+
+    '<div class="jc-sh"></div>'+
+    '<div class="jc-tint" style="background:'+job.tint+'"></div>'+
+    '<div class="jc-deco" id="deco'+i+'"></div>'+
+    '<div class="jc-in">'+
+      '<div class="jc-top">'+
+        '<div class="jc-num">0'+(i+1)+'</div>'+
+        '<div class="jc-ico">'+job.ico+'</div>'+
+      '</div>'+
+      '<div class="jc-bot">'+
+        '<div class="jc-title">'+job.name+'</div>'+
+        '<button class="jc-btn" onclick="event.stopPropagation();showCall(JOBS['+i+'])">✓</button>'+
+      '</div>'+
+    '</div>';
+  c.addEventListener('click',function(){showCall(job);});
+  c.addEventListener('mouseenter',function(){cur2.style.width='48px';cur2.style.height='48px';});
+  c.addEventListener('mouseleave',function(){cur2.style.width='30px';cur2.style.height='30px';});
+  list.appendChild(c);
+  // add floating deco items
+  (function(idx){
+    var decos=[
+      [{e:'🔒',x:'30%',y:'10%',d:'0s',s:'34px'},{e:'📡',x:'62%',y:'30%',d:'.7s',s:'28px'},{e:'⚠️',x:'20%',y:'55%',d:'1.3s',s:'24px'},{e:'🔦',x:'68%',y:'62%',d:'.4s',s:'22px'}],
+      [{e:'🍷',x:'28%',y:'8%',d:'0s',s:'36px'},{e:'🥗',x:'60%',y:'28%',d:'.6s',s:'30px'},{e:'🧁',x:'22%',y:'58%',d:'1.2s',s:'26px'},{e:'🍴',x:'65%',y:'60%',d:'.9s',s:'22px'}],
+      [{e:'📦',x:'30%',y:'8%',d:'0s',s:'36px'},{e:'🔧',x:'60%',y:'30%',d:'.65s',s:'28px'},{e:'🏋️',x:'22%',y:'55%',d:'1.25s',s:'26px'},{e:'📋',x:'65%',y:'62%',d:'.4s',s:'22px'}],
+      [{e:'🚗',x:'28%',y:'8%',d:'0s',s:'38px'},{e:'⛽',x:'62%',y:'28%',d:'.6s',s:'28px'},{e:'🛣️',x:'20%',y:'54%',d:'1.2s',s:'26px'},{e:'🗺️',x:'66%',y:'62%',d:'.85s',s:'22px'}],
+      [{e:'🌻',x:'30%',y:'8%',d:'0s',s:'38px'},{e:'🌱',x:'61%',y:'30%',d:'.7s',s:'30px'},{e:'🌿',x:'20%',y:'55%',d:'1.3s',s:'26px'},{e:'🍀',x:'65%',y:'62%',d:'.5s',s:'22px'}],
+      [{e:'🧴',x:'29%',y:'8%',d:'0s',s:'36px'},{e:'🪣',x:'61%',y:'28%',d:'.65s',s:'30px'},{e:'🧽',x:'21%',y:'55%',d:'1.2s',s:'26px'},{e:'🫧',x:'65%',y:'62%',d:'.45s',s:'22px'}]
+    ];
+    var wrap=c.querySelector('.jc-deco');
+    if(wrap&&decos[idx]){
+      decos[idx].forEach(function(d,di){
+        var el=document.createElement('div');
+        el.className='di';
+        el.textContent=d.e;
+        el.style.left=d.x;el.style.top=d.y;
+        el.style.fontSize=d.s||'32px';
+        el.style.animationDelay=d.d;
+        el.style.animationDuration=(2.6+di*.45)+'s';
+        wrap.appendChild(el);
+      });
+    }
+  })(i);
+  setTimeout(function(){c.classList.add('on');},100+i*80);
+});
+</script>
+</body>
+</html>
